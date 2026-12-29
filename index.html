@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self';">
+  <meta name="description" content="Computational Materials Resources — From LASEmR, Laboratory for Ab-initio Simulations &amp; Energy materials Research.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CMR by LASER — Computational Materials Resources">
+  <meta property="og:description" content="From LASEmR — Laboratory for Ab-initio Simulations &amp; Energy materials Research.">
+  <meta property="og:url" content="https://sebind.github.io/cmr-tools/">
+  <link rel="canonical" href="https://sebind.github.io/cmr-tools/">
+  <title>CMR by LASER</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='700' fill='%23faf9f5'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="masthead-bar">
+        <a href="./" class="site-brand" id="site-brand">CMR by LASER</a>
+        <a id="source-link" class="source-link" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
+
+      <div class="hero-block">
+        <p id="hero-kicker" class="hero-kicker" hidden></p>
+        <h1 id="main-heading" tabindex="-1">CMR by LASER</h1>
+        <div id="hero-affiliation" class="hero-affiliation" hidden></div>
+        <div id="hero-intro" class="hero-intro" hidden></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      <search class="controls-panel" aria-label="Search and filter">
+        <form id="filter-form" class="filter-form" action="./" method="get">
+          <div class="controls-row">
+            <div class="search-field">
+              <label for="search-input" class="field-label">Search</label>
+              <div class="search-input-wrap">
+                <input
+                  type="search"
+                  id="search-input"
+                  name="q"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                >
+                <button
+                  type="button"
+                  id="clear-search-btn"
+                  class="icon-clear-btn"
+                  aria-label="Clear search"
+                  hidden
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <div class="type-field">
+              <label for="type-select" class="field-label">Type</label>
+              <select id="type-select" name="type">
+                <option value="all">All</option>
+                <option value="resource">Resources</option>
+                <option value="guide">Guides</option>
+                <option value="script">Scripts</option>
+              </select>
+            </div>
+
+            <div class="controls-meta">
+              <p
+                id="result-count"
+                class="result-count"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              ></p>
+              <button type="button" id="reset-btn" class="reset-btn" hidden>Reset</button>
+            </div>
+          </div>
+
+          <fieldset class="filter-fieldset">
+            <legend class="field-label">Groups</legend>
+            <div id="group-filters" class="chip-list"></div>
+          </fieldset>
+
+          <fieldset id="subgroup-fieldset" class="filter-fieldset" hidden>
+            <legend class="field-label">Subgroups</legend>
+            <div id="subgroup-filters" class="chip-list"></div>
+          </fieldset>
+        </form>
+      </search>
+
+      <div id="status-banner" class="status-banner" role="alert" hidden></div>
+
+      <div id="catalog-root" class="catalog-root" aria-busy="true">
+        <noscript>
+          <p class="status-banner">JavaScript is required to load ./data/resources.json.</p>
+        </noscript>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer" hidden>
+    <div class="container footer-inner">
+      <div id="contact-block" class="contact-block"></div>
+      <ul id="social-links" class="social-links" role="list"></ul>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate static assets and dataset
+        run: |
+          node --check app.js
+          node -e "
+            const fs = require('node:fs');
+            const raw = fs.readFileSync('data/resources.json', 'utf8');
+            if (/quantum\s*espresso|quantum-espresso|google\.com\/url\?/i.test(raw)) {
+              throw new Error('Forbidden string found in data/resources.json');
+            }
+            const data = JSON.parse(raw);
+            if (!Array.isArray(data.groups) || data.groups.length === 0) {
+              throw new Error('Missing groups in data/resources.json');
+            }
+            if (!Array.isArray(data.items) || data.items.length === 0) {
+              throw new Error('Missing items in data/resources.json');
+            }
+            console.log('Validated', data.items.length, 'items across', data.groups.length, 'groups');
+          "
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
