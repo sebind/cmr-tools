@@ -1,5 +1,7 @@
 const DATA_URL = './data/resources.json';
 const INLINE_CONTENT_LIMIT = 4;
+const THEME_STORAGE_KEY = 'cmr-color-scheme';
+const VIEW_STORAGE_KEY = 'cmr-view-mode';
 const TYPE_ORDER = ['resource', 'guide', 'script'];
 const TYPE_LABELS = Object.freeze({
   all: 'All',
@@ -25,8 +27,10 @@ const groupBy = typeof Object.groupBy === 'function'
 const dom = {
   siteBrand: document.getElementById('site-brand'),
   sourceLink: document.getElementById('source-link'),
+  themeToggleBtn: document.getElementById('theme-toggle-btn'),
   navToggleBtn: document.getElementById('nav-toggle-btn'),
   siteNav: document.getElementById('site-nav'),
+  scrollSentinel: document.getElementById('scroll-sentinel'),
   heroKicker: document.getElementById('hero-kicker'),
   mainHeading: document.getElementById('main-heading'),
   heroAffiliation: document.getElementById('hero-affiliation'),
@@ -44,14 +48,20 @@ const dom = {
   typeSelect: document.getElementById('type-select'),
   resultCount: document.getElementById('result-count'),
   resetBtn: document.getElementById('reset-btn'),
-  groupFieldset: document.getElementById('group-fieldset'),
+  groupGroup: document.getElementById('group-fieldset'),
   groupFilters: document.getElementById('group-filters'),
-  subgroupFieldset: document.getElementById('subgroup-fieldset'),
+  subgroupGroup: document.getElementById('subgroup-fieldset'),
   subgroupFilters: document.getElementById('subgroup-filters'),
-  sectionFieldset: document.getElementById('section-fieldset'),
+  sectionGroup: document.getElementById('section-fieldset'),
   sectionFilters: document.getElementById('section-filters'),
+  resultsToolbar: document.getElementById('results-toolbar'),
+  activeFilterPills: document.getElementById('active-filter-pills'),
+  sortSelect: document.getElementById('sort-select'),
+  viewGridBtn: document.getElementById('view-grid-btn'),
+  viewListBtn: document.getElementById('view-list-btn'),
   statusBanner: document.getElementById('status-banner'),
   catalogRoot: document.getElementById('catalog-root'),
+  backToTopBtn: document.getElementById('back-to-top-btn'),
   siteFooter: document.getElementById('site-footer'),
   contactBlock: document.getElementById('contact-block'),
   socialLinks: document.getElementById('social-links'),
@@ -71,10 +81,172 @@ const state = {
   subgroup: 'all',
   section: 'all',
   type: 'all',
+  sort: 'default',
+  viewMode: 'grid',
 };
 
 let searchRenderTimer = null;
 let liveStatusTimer = null;
+
+function readStorage(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    if (value === null) {
+      window.localStorage.removeItem(key);
+    } else {
+      window.localStorage.setItem(key, value);
+    }
+  } catch {
+    // Ignore storage quota / privacy-mode errors
+  }
+}
+
+function getSystemScheme() {
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+function createSvgIcon(pathD, className = 'ui-icon') {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', className);
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('fill', 'currentColor');
+  path.setAttribute('d', pathD);
+  svg.appendChild(path);
+  return svg;
+}
+
+const ICON_PATHS = Object.freeze({
+  external: 'M9.5 2a.75.75 0 0 0 0 1.5h2.19L6.47 8.72a.75.75 0 1 0 1.06 1.06l5.22-5.22v2.19a.75.75 0 0 0 1.5 0V2.75A.75.75 0 0 0 13.5 2h-4ZM3.75 4A1.75 1.75 0 0 0 2 5.75v6.5C2 13.216 2.784 14 3.75 14h6.5A1.75 1.75 0 0 0 12 12.25V9a.75.75 0 0 0-1.5 0v3.25a.25.25 0 0 1-.25.25h-6.5a.25.25 0 0 1-.25-.25v-6.5a.25.25 0 0 1 .25-.25H7a.75.75 0 0 0 0-1.5H3.75Z',
+  sun: 'M8 1.5a.75.75 0 0 1 .75.75v1a.75.75 0 0 1-1.5 0v-1A.75.75 0 0 1 8 1.5Zm0 10a.75.75 0 0 1 .75.75v1a.75.75 0 0 1-1.5 0v-1A.75.75 0 0 1 8 11.5ZM1.5 8a.75.75 0 0 1 .75-.75h1a.75.75 0 0 1 0 1.5h-1A.75.75 0 0 1 1.5 8Zm10.5 0a.75.75 0 0 1 .75-.75h1a.75.75 0 0 1 0 1.5h-1A.75.75 0 0 1 12 8ZM3.4 3.4a.75.75 0 0 1 1.06 0l.7.7a.75.75 0 0 1-1.06 1.06l-.7-.7a.75.75 0 0 1 0-1.06Zm7.44 7.44a.75.75 0 0 1 1.06 0l.7.7a.75.75 0 1 1-1.06 1.06l-.7-.7a.75.75 0 0 1 0-1.06Zm1.76-7.44a.75.75 0 0 1 0 1.06l-.7.7a.75.75 0 1 1-1.06-1.06l.7-.7a.75.75 0 0 1 1.06 0Zm-7.44 7.44a.75.75 0 0 1 0 1.06l-.7.7a.75.75 0 1 1-1.06-1.06l.7-.7a.75.75 0 0 1 1.06 0ZM8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  moon: 'M6.2 2.25a.75.75 0 0 1 .25.95A4.75 4.75 0 0 0 12.8 9.55a.75.75 0 0 1 1.05.87A6.25 6.25 0 1 1 5.58 2.15a.75.75 0 0 1 .62.1Z',
+});
+
+function applyColorScheme(storedValue) {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  const validStored = storedValue === 'light' || storedValue === 'dark' ? storedValue : null;
+
+  if (validStored) {
+    root.dataset.theme = validStored;
+    if (meta) meta.setAttribute('content', validStored);
+  } else {
+    delete root.dataset.theme;
+    if (meta) meta.setAttribute('content', 'light dark');
+  }
+
+  const effective = validStored || getSystemScheme();
+  if (dom.themeToggleBtn) {
+    const nextScheme = effective === 'dark' ? 'light' : 'dark';
+    const nextLabel = nextScheme === 'dark' ? 'Dark' : 'Light';
+    dom.themeToggleBtn.setAttribute('aria-label', `Switch to ${nextScheme} theme`);
+    dom.themeToggleBtn.setAttribute('aria-pressed', String(effective === 'dark'));
+    const icon = createSvgIcon(nextScheme === 'dark' ? ICON_PATHS.moon : ICON_PATHS.sun);
+    const span = document.createElement('span');
+    span.textContent = nextLabel;
+    dom.themeToggleBtn.replaceChildren(icon, span);
+  }
+}
+
+function initThemeToggle() {
+  applyColorScheme(readStorage(THEME_STORAGE_KEY));
+
+  if (dom.themeToggleBtn) {
+    dom.themeToggleBtn.addEventListener('click', () => {
+      const stored = readStorage(THEME_STORAGE_KEY);
+      const system = getSystemScheme();
+      const rendered = stored === 'light' || stored === 'dark' ? stored : system;
+      const target = rendered === 'dark' ? 'light' : 'dark';
+      const nextStored = target === system ? null : target;
+      writeStorage(THEME_STORAGE_KEY, nextStored);
+      applyColorScheme(nextStored);
+    });
+  }
+
+  if (window.matchMedia) {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onSystemChange = () => {
+      applyColorScheme(readStorage(THEME_STORAGE_KEY));
+    };
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', onSystemChange);
+    }
+  }
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === THEME_STORAGE_KEY) {
+      applyColorScheme(event.newValue);
+    }
+  });
+}
+
+function applyViewMode(mode) {
+  state.viewMode = mode === 'list' ? 'list' : 'grid';
+  if (dom.catalogRoot) {
+    dom.catalogRoot.dataset.view = state.viewMode;
+  }
+  if (dom.viewGridBtn) {
+    dom.viewGridBtn.setAttribute('aria-pressed', String(state.viewMode === 'grid'));
+  }
+  if (dom.viewListBtn) {
+    dom.viewListBtn.setAttribute('aria-pressed', String(state.viewMode === 'list'));
+  }
+}
+
+function initViewMode() {
+  const saved = readStorage(VIEW_STORAGE_KEY);
+  applyViewMode(saved === 'list' ? 'list' : 'grid');
+
+  if (dom.viewGridBtn) {
+    dom.viewGridBtn.addEventListener('click', () => {
+      writeStorage(VIEW_STORAGE_KEY, 'grid');
+      applyViewMode('grid');
+    });
+  }
+  if (dom.viewListBtn) {
+    dom.viewListBtn.addEventListener('click', () => {
+      writeStorage(VIEW_STORAGE_KEY, 'list');
+      applyViewMode('list');
+    });
+  }
+}
+
+function initBackToTop() {
+  if (!dom.backToTopBtn) return;
+
+  dom.backToTopBtn.addEventListener('click', () => {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    if (dom.mainHeading) {
+      dom.mainHeading.focus({ preventScroll: true });
+    }
+  });
+
+  if (dom.scrollSentinel && typeof IntersectionObserver === 'function') {
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      const scrolledDown = Boolean(entry && !entry.isIntersecting);
+      dom.backToTopBtn.classList.toggle('is-visible', scrolledDown);
+      if (!scrolledDown && document.activeElement === dom.backToTopBtn && dom.mainHeading) {
+        dom.mainHeading.focus({ preventScroll: true });
+      }
+    });
+    observer.observe(dom.scrollSentinel);
+  }
+}
 
 function normalizeForSearch(text) {
   if (!text) return '';
@@ -104,24 +276,81 @@ function extractDomain(url) {
 }
 
 function createExternalIcon() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', 'ext-icon');
-  svg.setAttribute('viewBox', '0 0 16 16');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('fill', 'currentColor');
-  path.setAttribute(
-    'd',
-    'M9.5 2a.75.75 0 0 0 0 1.5h2.19L6.47 8.72a.75.75 0 1 0 1.06 1.06l5.22-5.22v2.19a.75.75 0 0 0 1.5 0V2.75A.75.75 0 0 0 13.5 2h-4ZM3.75 4A1.75 1.75 0 0 0 2 5.75v6.5C2 13.216 2.784 14 3.75 14h6.5A1.75 1.75 0 0 0 12 12.25V9a.75.75 0 0 0-1.5 0v3.25a.25.25 0 0 1-.25.25h-6.5a.25.25 0 0 1-.25-.25v-6.5a.25.25 0 0 1 .25-.25H7a.75.75 0 0 0 0-1.5H3.75Z',
-  );
-  svg.appendChild(path);
-  return svg;
+  return createSvgIcon(ICON_PATHS.external, 'ext-icon');
 }
 
-function buildSearchRecord(item) {
+function appendHighlightedText(container, rawText, tokens) {
+  const text = String(rawText || '');
+  if (!text) return;
+  if (!tokens || tokens.length === 0) {
+    container.appendChild(document.createTextNode(text));
+    return;
+  }
+
+  const chars = Array.from(text);
+  let normStr = '';
+  const normToCharIdx = [];
+  for (let i = 0; i < chars.length; i += 1) {
+    const piece = chars[i]
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+    for (let j = 0; j < piece.length; j += 1) {
+      normStr += piece[j];
+      normToCharIdx.push(i);
+    }
+  }
+
+  const ranges = [];
+  for (let t = 0; t < tokens.length; t += 1) {
+    const tok = tokens[t];
+    if (!tok) continue;
+    let from = 0;
+    while (from < normStr.length) {
+      const hit = normStr.indexOf(tok, from);
+      if (hit === -1) break;
+      const startChar = normToCharIdx[hit];
+      const endChar = normToCharIdx[hit + tok.length - 1] + 1;
+      ranges.push([startChar, endChar]);
+      from = hit + tok.length;
+    }
+  }
+
+  if (ranges.length === 0) {
+    container.appendChild(document.createTextNode(text));
+    return;
+  }
+
+  ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const merged = [ranges[0]];
+  for (let i = 1; i < ranges.length; i += 1) {
+    const prev = merged[merged.length - 1];
+    const curr = ranges[i];
+    if (curr[0] <= prev[1]) {
+      if (curr[1] > prev[1]) prev[1] = curr[1];
+    } else {
+      merged.push(curr);
+    }
+  }
+
+  let cursor = 0;
+  for (let i = 0; i < merged.length; i += 1) {
+    const [start, end] = merged[i];
+    if (start > cursor) {
+      container.appendChild(document.createTextNode(chars.slice(cursor, start).join('')));
+    }
+    const mark = document.createElement('mark');
+    mark.className = 'search-mark';
+    mark.textContent = chars.slice(start, end).join('');
+    container.appendChild(mark);
+    cursor = end;
+  }
+  if (cursor < chars.length) {
+    container.appendChild(document.createTextNode(chars.slice(cursor).join('')));
+  }
+}
+
+function buildSearchRecord(item, index) {
   const linkTexts = Array.isArray(item.links)
     ? item.links.flatMap((l) => [l.label || '', l.url || '', extractDomain(l.url)])
     : [];
@@ -148,6 +377,8 @@ function buildSearchRecord(item) {
 
   return {
     item,
+    order: index,
+    sortKey: normalizeForSearch(item.title),
     domain: primaryDomain,
     haystack: normalizeForSearch(searchFields.filter(Boolean).join(' ')),
     hiddenContentHaystack: hiddenContentText,
@@ -225,9 +456,11 @@ function readStateFromUrl() {
   const groupParam = params.get('group') || '';
   const subgroupParam = params.get('subgroup') || 'all';
   const sectionParam = params.get('section') || 'all';
+  const sortParam = params.get('sort') || 'default';
 
   state.query = q;
   state.type = Object.hasOwn(TYPE_LABELS, typeParam) ? typeParam : 'all';
+  state.sort = sortParam === 'az' ? 'az' : 'default';
 
   if (state.isHome) {
     state.allPages = true;
@@ -306,6 +539,12 @@ function syncUrlFromState() {
     params.set('type', state.type);
   } else {
     params.delete('type');
+  }
+
+  if (state.sort === 'az') {
+    params.set('sort', 'az');
+  } else {
+    params.delete('sort');
   }
 
   const nextUrl = `${url.pathname}${params.toString() ? `?${params.toString()}` : ''}${url.hash}`;
@@ -539,11 +778,7 @@ function renderSidebarFilters(scopedRecords, queryTypeRecords) {
       const count = countsByGroup.get(group.id) || 0;
       groupButtons.push(
         createSidebarFilterButton(group.id, group.name, count, state.groupId === group.id, () => {
-          if (state.groupId === group.id) {
-            state.groupId = 'all';
-          } else {
-            state.groupId = group.id;
-          }
+          state.groupId = state.groupId === group.id ? 'all' : group.id;
           state.subgroup = 'all';
           state.section = 'all';
           updateView();
@@ -552,11 +787,11 @@ function renderSidebarFilters(scopedRecords, queryTypeRecords) {
     }
 
     dom.groupFilters.replaceChildren(...groupButtons);
-    dom.groupFieldset.hidden = false;
+    dom.groupGroup.hidden = false;
     restoreFilterFocus(dom.groupFilters, focusedGroupValue);
   } else {
     dom.groupFilters.replaceChildren();
-    dom.groupFieldset.hidden = true;
+    dom.groupGroup.hidden = true;
   }
 
   // 2. Subgroups filter (when a single group with subgroups is active)
@@ -593,11 +828,11 @@ function renderSidebarFilters(scopedRecords, queryTypeRecords) {
     }
 
     dom.subgroupFilters.replaceChildren(...subgroupButtons);
-    dom.subgroupFieldset.hidden = false;
+    dom.subgroupGroup.hidden = false;
     restoreFilterFocus(dom.subgroupFilters, focusedSubgroupValue);
   } else {
     dom.subgroupFilters.replaceChildren();
-    dom.subgroupFieldset.hidden = true;
+    dom.subgroupGroup.hidden = true;
   }
 
   // 3. Sections filter (when >= 2 distinct non-empty sections exist in active group/subgroup scope)
@@ -636,15 +871,118 @@ function renderSidebarFilters(scopedRecords, queryTypeRecords) {
     }
 
     dom.sectionFilters.replaceChildren(...sectionButtons);
-    dom.sectionFieldset.hidden = false;
+    dom.sectionGroup.hidden = false;
     restoreFilterFocus(dom.sectionFilters, focusedSectionValue);
   } else {
     if (state.section !== 'all' && !allSections.includes(state.section)) {
       state.section = 'all';
     }
     dom.sectionFilters.replaceChildren();
-    dom.sectionFieldset.hidden = true;
+    dom.sectionGroup.hidden = true;
   }
+}
+
+function createActivePill(label, removeAriaLabel, onRemove) {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'active-pill';
+  btn.setAttribute('aria-label', removeAriaLabel);
+
+  const textSpan = document.createElement('span');
+  textSpan.textContent = label;
+  btn.appendChild(textSpan);
+
+  const xSpan = document.createElement('span');
+  xSpan.className = 'active-pill-remove';
+  xSpan.setAttribute('aria-hidden', 'true');
+  xSpan.textContent = '×';
+  btn.appendChild(xSpan);
+
+  btn.addEventListener('click', onRemove);
+  li.appendChild(btn);
+  return li;
+}
+
+function renderResultsToolbar(showToolbar) {
+  if (!dom.resultsToolbar) return;
+  dom.resultsToolbar.hidden = !showToolbar;
+  if (!showToolbar) return;
+
+  if (dom.sortSelect) {
+    dom.sortSelect.value = state.sort;
+  }
+
+  if (!dom.activeFilterPills) return;
+  const pills = [];
+
+  if (state.query.trim()) {
+    pills.push(
+      createActivePill(`“${state.query.trim()}”`, 'Clear search', () => {
+        state.query = '';
+        dom.searchInput.value = '';
+        updateView();
+      }),
+    );
+  }
+
+  if (!state.isHome && state.allPages) {
+    pills.push(
+      createActivePill('All pages', 'Disable All pages scope', () => {
+        state.allPages = false;
+        state.groupId = state.page;
+        state.subgroup = 'all';
+        state.section = 'all';
+        updateView();
+      }),
+    );
+  }
+
+  if ((state.isHome || state.allPages) && state.groupId !== 'all') {
+    const grp = state.groupMap.get(state.groupId);
+    if (grp) {
+      pills.push(
+        createActivePill(grp.name, `Remove ${grp.name} filter`, () => {
+          state.groupId = 'all';
+          state.subgroup = 'all';
+          state.section = 'all';
+          updateView();
+        }),
+      );
+    }
+  }
+
+  if (state.subgroup !== 'all') {
+    pills.push(
+      createActivePill(state.subgroup, `Remove ${state.subgroup} filter`, () => {
+        state.subgroup = 'all';
+        state.section = 'all';
+        updateView();
+      }),
+    );
+  }
+
+  if (state.section !== 'all') {
+    pills.push(
+      createActivePill(state.section, `Remove ${state.section} filter`, () => {
+        state.section = 'all';
+        updateView();
+      }),
+    );
+  }
+
+  if (state.type !== 'all') {
+    const typeLabel = TYPE_LABELS[state.type] || state.type;
+    pills.push(
+      createActivePill(typeLabel, `Remove ${typeLabel} filter`, () => {
+        state.type = 'all';
+        updateView();
+      }),
+    );
+  }
+
+  dom.activeFilterPills.replaceChildren(...pills);
+  dom.activeFilterPills.hidden = pills.length === 0;
 }
 
 async function copyText(text, button) {
@@ -670,7 +1008,7 @@ async function copyText(text, button) {
   }
 }
 
-function renderItemCard(record, tokens) {
+function renderItemCard(record, tokens, showBreadcrumb) {
   const { item, domain, hiddenContentHaystack } = record;
   const contentArr = Array.isArray(item.content) ? item.content.filter(Boolean) : [];
   const hasCode = Boolean(item.code && item.code.trim());
@@ -681,6 +1019,32 @@ function renderItemCard(record, tokens) {
 
   const card = document.createElement('div');
   card.className = `item-card item-card--${item.type || 'resource'}`;
+
+  if (showBreadcrumb && item.group) {
+    const crumb = document.createElement('p');
+    crumb.className = 'item-breadcrumb';
+
+    const gLink = document.createElement('a');
+    gLink.className = 'item-breadcrumb-link';
+    gLink.href = `./${item.groupId}.html`;
+    gLink.textContent = item.group;
+    crumb.appendChild(gLink);
+
+    if (item.subgroup) {
+      const sep = document.createElement('span');
+      sep.setAttribute('aria-hidden', 'true');
+      sep.textContent = '›';
+      crumb.appendChild(sep);
+
+      const sgLink = document.createElement('a');
+      sgLink.className = 'item-breadcrumb-link';
+      sgLink.href = `./${item.groupId}.html?subgroup=${encodeURIComponent(item.subgroup)}`;
+      sgLink.textContent = item.subgroup;
+      crumb.appendChild(sgLink);
+    }
+
+    card.appendChild(crumb);
+  }
 
   const head = document.createElement('div');
   head.className = 'item-card-head';
@@ -696,17 +1060,17 @@ function renderItemCard(record, tokens) {
     a.href = item.url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.textContent = item.title;
+    appendHighlightedText(a, item.title, tokens);
     a.appendChild(createExternalIcon());
     titleEl.appendChild(a);
   } else {
-    titleEl.textContent = item.title;
+    appendHighlightedText(titleEl, item.title, tokens);
   }
   head.appendChild(titleEl);
 
   if (item.type && item.type !== 'resource') {
     const badge = document.createElement('span');
-    badge.className = 'item-badge';
+    badge.className = `item-badge item-badge--${item.type}`;
     badge.textContent = item.type;
     head.appendChild(badge);
   }
@@ -722,7 +1086,7 @@ function renderItemCard(record, tokens) {
   if (item.description) {
     const desc = document.createElement('p');
     desc.className = 'item-description';
-    desc.textContent = item.description;
+    appendHighlightedText(desc, item.description, tokens);
     card.appendChild(desc);
   }
 
@@ -803,6 +1167,12 @@ function renderItemCard(record, tokens) {
 
     const toolbar = document.createElement('div');
     toolbar.className = 'code-toolbar';
+
+    const codeLabel = document.createElement('span');
+    codeLabel.className = 'code-label';
+    codeLabel.textContent = item.title;
+    toolbar.appendChild(codeLabel);
+
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'copy-code-btn';
@@ -829,7 +1199,14 @@ function renderItemCard(record, tokens) {
   return li;
 }
 
-function renderSectionedItems(records, sectionHeadingTag, tokens) {
+function sortRecords(records) {
+  if (state.sort !== 'az') return records;
+  const cmp = (a, b) => a.sortKey.localeCompare(b.sortKey, undefined, { numeric: true, sensitivity: 'base' })
+    || (a.order - b.order);
+  return typeof records.toSorted === 'function' ? records.toSorted(cmp) : records.slice().sort(cmp);
+}
+
+function renderSectionedItems(records, sectionHeadingTag, tokens, showBreadcrumb) {
   const fragment = document.createDocumentFragment();
   const sections = [];
   const sectionMap = new Map();
@@ -858,8 +1235,9 @@ function renderSectionedItems(records, sectionHeadingTag, tokens) {
     const ul = document.createElement('ul');
     ul.className = 'item-grid';
     ul.setAttribute('role', 'list');
-    for (const record of sec.records) {
-      ul.appendChild(renderItemCard(record, tokens));
+    const ordered = sortRecords(sec.records);
+    for (const record of ordered) {
+      ul.appendChild(renderItemCard(record, tokens, showBreadcrumb));
     }
     block.appendChild(ul);
     fragment.appendChild(block);
@@ -868,12 +1246,12 @@ function renderSectionedItems(records, sectionHeadingTag, tokens) {
   return fragment;
 }
 
-function renderGroupBody(group, recordsInGroup, subgroupHeadingTag, sectionHeadingTag, directSectionTag, tokens) {
+function renderGroupBody(group, recordsInGroup, subgroupHeadingTag, sectionHeadingTag, directSectionTag, tokens, showBreadcrumb) {
   const fragment = document.createDocumentFragment();
 
   const directRecords = recordsInGroup.filter((rec) => !rec.item.subgroup);
   if (directRecords.length > 0) {
-    fragment.appendChild(renderSectionedItems(directRecords, directSectionTag, tokens));
+    fragment.appendChild(renderSectionedItems(directRecords, directSectionTag, tokens, showBreadcrumb));
   }
 
   const bySubgroup = groupBy(
@@ -908,7 +1286,7 @@ function renderGroupBody(group, recordsInGroup, subgroupHeadingTag, sectionHeadi
     sgHeader.appendChild(sgCount);
 
     sgBlock.appendChild(sgHeader);
-    sgBlock.appendChild(renderSectionedItems(sgRecords, sectionHeadingTag, tokens));
+    sgBlock.appendChild(renderSectionedItems(sgRecords, sectionHeadingTag, tokens, showBreadcrumb));
     fragment.appendChild(sgBlock);
   }
 
@@ -1004,7 +1382,7 @@ function renderCatalog(matchingRecords, tokens) {
   if (!state.isHome && !state.allPages) {
     const activeGroup = state.groupMap.get(state.page);
     if (activeGroup) {
-      const body = renderGroupBody(activeGroup, matchingRecords, 'h2', 'h3', 'h2', tokens);
+      const body = renderGroupBody(activeGroup, matchingRecords, 'h2', 'h3', 'h2', tokens, false);
       dom.catalogRoot.replaceChildren(body);
       return;
     }
@@ -1039,7 +1417,7 @@ function renderCatalog(matchingRecords, tokens) {
     header.appendChild(countSpan);
 
     sectionEl.appendChild(header);
-    sectionEl.appendChild(renderGroupBody(group, recordsInGroup, 'h3', 'h4', 'h3', tokens));
+    sectionEl.appendChild(renderGroupBody(group, recordsInGroup, 'h3', 'h4', 'h3', tokens, true));
     groupSections.push(sectionEl);
   }
 
@@ -1100,7 +1478,10 @@ function updateView({ debounceStatus = false } = {}) {
   );
   dom.resetBtn.hidden = !hasActiveFilter;
 
-  if (state.isHome && !hasActiveFilter) {
+  const showingHomeDirectory = state.isHome && !hasActiveFilter;
+  renderResultsToolbar(!showingHomeDirectory);
+
+  if (showingHomeDirectory) {
     renderHomeDirectory();
   } else {
     renderCatalog(visibleRecords, tokens);
@@ -1115,6 +1496,7 @@ function resetAllFilters() {
   state.type = 'all';
   state.subgroup = 'all';
   state.section = 'all';
+  state.sort = 'default';
   if (state.isHome) {
     state.allPages = true;
     state.groupId = 'all';
@@ -1125,6 +1507,9 @@ function resetAllFilters() {
   dom.searchInput.value = '';
   if (dom.typeSelect) {
     dom.typeSelect.value = 'all';
+  }
+  if (dom.sortSelect) {
+    dom.sortSelect.value = 'default';
   }
   if (dom.allPagesCheckbox) {
     dom.allPagesCheckbox.checked = state.allPages;
@@ -1210,6 +1595,13 @@ function bindEvents() {
     updateView();
   });
 
+  if (dom.sortSelect) {
+    dom.sortSelect.addEventListener('change', () => {
+      state.sort = dom.sortSelect.value === 'az' ? 'az' : 'default';
+      updateView();
+    });
+  }
+
   dom.resetBtn.addEventListener('click', resetAllFilters);
 
   document.addEventListener('keydown', (event) => {
@@ -1245,7 +1637,11 @@ async function fetchDataset() {
 }
 
 async function init() {
+  initThemeToggle();
+  initViewMode();
+  initBackToTop();
   bindEvents();
+
   try {
     const data = await fetchDataset();
     state.data = data;

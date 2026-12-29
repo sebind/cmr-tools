@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f9f8f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12151a" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self';">
+  <meta name="description" content="AI &amp; ML Learning — Computational Materials Resources, LASEmR.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI &amp; ML Learning — CMR by LASER">
+  <meta property="og:description" content="AI &amp; ML Learning — Computational Materials Resources, LASEmR.">
+  <meta property="og:url" content="https://sebind.github.io/cmr-tools/ai-ml-learning.html">
+  <link rel="canonical" href="https://sebind.github.io/cmr-tools/ai-ml-learning.html">
+  <title>AI &amp; ML Learning — CMR by LASER</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231b365d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='700' fill='%23f9f8f3'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-page="ai-ml-learning">
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to content</a>
+
+  <header class="site-header">
+    <div class="masthead-wrap">
+      <div class="container masthead-bar">
+        <a href="./index.html" class="site-brand" id="site-brand">CMR by LASER</a>
+        <div class="masthead-end">
+          <a id="source-link" class="source-link" target="_blank" rel="noopener noreferrer" hidden></a>
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="theme-toggle-btn"
+            aria-label="Switch color theme"
+            aria-pressed="false"
+          >
+            Theme
+          </button>
+          <button
+            type="button"
+            id="nav-toggle-btn"
+            class="nav-toggle-btn"
+            aria-expanded="false"
+            aria-controls="site-nav"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav id="site-nav" class="site-nav" aria-label="Menu" data-nav-open="false">
+      <div class="container">
+        <ul id="site-nav-list" class="site-nav-list" role="list">
+          <li><a href="./index.html" class="site-nav-link">Home</a></li>
+          <li><a href="./dft-electronic-structure.html" class="site-nav-link">DFT &amp; Electronic Structure</a></li>
+          <li><a href="./atomistic-multiscale.html" class="site-nav-link">Atomistic &amp; Multiscale</a></li>
+          <li><a href="./ml-for-materials.html" class="site-nav-link">ML for Materials</a></li>
+          <li><a href="./databases-tools.html" class="site-nav-link">Databases &amp; Tools</a></li>
+          <li><a href="./hpc-courses.html" class="site-nav-link">HPC &amp; Courses</a></li>
+          <li><a href="./ai-research.html" class="site-nav-link">AI for Research</a></li>
+          <li><a href="./ai-tools-media.html" class="site-nav-link">AI Tools &amp; Media</a></li>
+          <li><a href="./ai-ml-learning.html" class="site-nav-link" aria-current="page">AI &amp; ML Learning</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="page-header-wrap page-header-wrap--compact">
+      <div class="container">
+        <div class="page-title-row">
+          <h1 id="main-heading" tabindex="-1">AI &amp; ML Learning</h1>
+          <span id="page-item-count" class="page-item-count"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="scroll-sentinel" class="scroll-sentinel" aria-hidden="true"></div>
+
+  <main class="site-main">
+    <div class="container workspace-layout">
+      <aside id="filter-sidebar" class="filter-sidebar" aria-label="Filters" data-filters-open="false">
+        <div class="sidebar-mobile-bar">
+          <button
+            type="button"
+            id="filters-toggle-btn"
+            class="filters-toggle-btn"
+            aria-expanded="false"
+            aria-controls="filter-panel-body"
+          >
+            Filters
+          </button>
+          <span id="mobile-filter-summary" class="mobile-filter-summary" aria-hidden="true"></span>
+        </div>
+
+        <search id="filter-panel-body" class="filter-panel-body" aria-label="Search and filter">
+          <form id="filter-form" class="filter-form" action="./ai-ml-learning.html" method="get">
+            <div class="search-field">
+              <label for="search-input" class="field-label">Search</label>
+              <div class="search-input-wrap">
+                <input
+                  type="search"
+                  id="search-input"
+                  name="q"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                >
+                <button
+                  type="button"
+                  id="clear-search-btn"
+                  class="icon-clear-btn"
+                  aria-label="Clear search"
+                  hidden
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <div id="scope-field" class="scope-field" hidden>
+              <input type="checkbox" id="all-pages-checkbox" name="scope" value="all">
+              <label for="all-pages-checkbox">All pages</label>
+            </div>
+
+            <div class="controls-meta">
+              <p
+                id="result-count"
+                class="result-count"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              ></p>
+              <button type="button" id="reset-btn" class="reset-btn" hidden>Reset</button>
+            </div>
+
+            <div id="type-field" class="type-field">
+              <label for="type-select" class="field-label">Type</label>
+              <select id="type-select" name="type">
+                <option value="all">All</option>
+                <option value="resource">Resources</option>
+                <option value="guide">Guides</option>
+                <option value="script">Scripts</option>
+              </select>
+            </div>
+
+            <details id="group-fieldset" class="filter-group" open hidden>
+              <summary class="filter-group-summary field-label">Groups</summary>
+              <div id="group-filters" class="sidebar-list"></div>
+            </details>
+
+            <details id="subgroup-fieldset" class="filter-group" open hidden>
+              <summary class="filter-group-summary field-label">Subgroups</summary>
+              <div id="subgroup-filters" class="sidebar-list"></div>
+            </details>
+
+            <details id="section-fieldset" class="filter-group" open hidden>
+              <summary class="filter-group-summary field-label">Sections</summary>
+              <div id="section-filters" class="sidebar-list sidebar-list--scroll"></div>
+            </details>
+          </form>
+        </search>
+      </aside>
+
+      <div class="content-column">
+        <div id="results-toolbar" class="results-toolbar" hidden>
+          <ul id="active-filter-pills" class="active-filter-pills" role="list" hidden></ul>
+
+          <div class="toolbar-actions">
+            <div class="sort-control">
+              <label for="sort-select" class="field-label">Sort</label>
+              <select id="sort-select" class="sort-select" name="sort">
+                <option value="default">Default</option>
+                <option value="az">A–Z</option>
+              </select>
+            </div>
+
+            <div class="view-toggle" role="group" aria-label="View">
+              <button type="button" id="view-grid-btn" class="view-toggle-btn" aria-pressed="true">
+                <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2.75A.75.75 0 0 1 2.75 2h3.5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-.75.75h-3.5A.75.75 0 0 1 2 6.25v-3.5Zm7 0A.75.75 0 0 1 9.75 2h3.5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-.75.75h-3.5A.75.75 0 0 1 9 6.25v-3.5Zm-7 7A.75.75 0 0 1 2.75 9h3.5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-.75.75h-3.5A.75.75 0 0 1 2 13.25v-3.5Zm7 0A.75.75 0 0 1 9.75 9h3.5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-.75.75h-3.5A.75.75 0 0 1 9 13.25v-3.5Z"/></svg>
+                <span>Grid</span>
+              </button>
+              <button type="button" id="view-list-btn" class="view-toggle-btn" aria-pressed="false">
+                <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 3.75A.75.75 0 0 1 2.75 3h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 3.75Zm0 4.25a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 8Zm0 4.25a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75Z"/></svg>
+                <span>List</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="status-banner" class="status-banner" role="alert" hidden></div>
+
+        <div id="catalog-root" class="catalog-root" data-view="grid" aria-busy="true">
+          <noscript>
+            <p class="status-banner">JavaScript is required to load ./data/resources.json.</p>
+          </noscript>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <button type="button" id="back-to-top-btn" class="back-to-top" aria-label="Back to top">
+    <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 2.5a.75.75 0 0 1 .53.22l4.25 4.25a.75.75 0 1 1-1.06 1.06L8.75 5.06v8.19a.75.75 0 0 1-1.5 0V5.06L4.28 8.03a.75.75 0 0 1-1.06-1.06l4.25-4.25A.75.75 0 0 1 8 2.5Z"/></svg>
+    <span>Top</span>
+  </button>
+
+  <footer class="site-footer" id="site-footer" hidden>
+    <div class="container footer-inner">
+      <div id="contact-block" class="contact-block"></div>
+      <ul id="social-links" class="social-links" role="list"></ul>
+    </div>
+  </footer>
+</body>
+</html>

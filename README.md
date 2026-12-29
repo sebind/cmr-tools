@@ -7,11 +7,19 @@ Static GitHub Pages site presenting tools and resources for computational materi
 
 ## Structure
 
-- `index.html` — Home page with verbatim intro, 13-menu directory, and cross-site search/filter sidebar
-- `<group-id>.html` (13 menu pages) — Dedicated static pages for each resource category (`artificial-intelligence.html`, `plotting-codes.html`, `castep.html`, `dft-applns.html`, `mole-dy.html`, `monte-carlo-sim.html`, `sqs.html`, `mlaims.html`, `hpc.html`, `theory.html`, `tools-for-simulations.html`, `finite-element.html`, `device-simulation.html`)
-- `styles.css` — Academic light/dark/print stylesheet with top navigation and sticky left filter panel
-- `app.js` — Zero-dependency ES module for page-scoped and cross-site grouping, filtering, and search
-- `data/resources.json` — Verbatim extracted tools, links, guides, and scripts
+- `index.html` — Home page with editorial verbatim header, 8-menu directory, and cross-site search/filter sidebar
+- `<group-id>.html` (8 menu pages) — Dedicated static pages for each resource category:
+  - `dft-electronic-structure.html` — DFT & Electronic Structure
+  - `atomistic-multiscale.html` — Atomistic & Multiscale
+  - `ml-for-materials.html` — ML for Materials
+  - `databases-tools.html` — Databases & Tools
+  - `hpc-courses.html` — HPC & Courses
+  - `ai-research.html` — AI for Research
+  - `ai-tools-media.html` — AI Tools & Media
+  - `ai-ml-learning.html` — AI & ML Learning
+- `styles.css` — Academic light/dark/print stylesheet with single-row navigation, collapsible left filter panel, and Grid/List views
+- `app.js` — Zero-dependency ES module for page-scoped and cross-site grouping, filtering, search highlighting, sorting, view/theme persistence, and safe DOM rendering
+- `data/resources.json` — Verbatim extracted tools, links, guides, and scripts organized into 8 domain groups
 - `404.html`, `robots.txt`, `sitemap.xml`, `.nojekyll` — GitHub Pages static site metadata
 - `.github/workflows/pages.yml` — Automated validation and GitHub Pages deployment workflow
 

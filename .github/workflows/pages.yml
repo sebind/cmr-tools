@@ -38,6 +38,12 @@ jobs:
               throw new Error('Missing items in data/resources.json');
             }
             const requiredPages = ['index.html', ...data.groups.map((g) => g.id + '.html')];
+            const allowedHtml = new Set(['404.html', ...requiredPages]);
+            for (const entry of fs.readdirSync('.')) {
+              if (entry.endsWith('.html') && !allowedHtml.has(entry)) {
+                throw new Error('Unexpected obsolete HTML page: ' + entry);
+              }
+            }
             for (const page of requiredPages) {
               if (!fs.existsSync(page)) {
                 throw new Error('Missing page: ' + page);
