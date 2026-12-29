@@ -11,7 +11,7 @@
   <meta name="description" content="Computational Materials Resources — From LASEmR, Laboratory for Ab-initio Simulations &amp; Energy materials Research.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="CMR by LASER — Computational Materials Resources">
-  <meta property="og:description" content="From LASEmR — Laboratory for Ab-initio Simulations &amp; Energy materials Research.">
+  <meta property="og:description" content="Computational Materials Resources — From LASEmR, Laboratory for Ab-initio Simulations &amp; Energy materials Research.">
   <meta property="og:url" content="https://sebind.github.io/cmr-tools/">
   <link rel="canonical" href="https://sebind.github.io/cmr-tools/">
   <title>CMR by LASER</title>
@@ -19,30 +19,79 @@
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
-<body>
+<body data-page="home">
   <a href="#main-heading" class="skip-link visually-hidden">Skip to content</a>
 
   <header class="site-header">
-    <div class="container header-inner">
-      <div class="masthead-bar">
-        <a href="./" class="site-brand" id="site-brand">CMR by LASER</a>
-        <a id="source-link" class="source-link" target="_blank" rel="noopener noreferrer" hidden></a>
+    <div class="masthead-wrap">
+      <div class="container masthead-bar">
+        <a href="./index.html" class="site-brand" id="site-brand">CMR by LASER</a>
+        <div class="masthead-end">
+          <a id="source-link" class="source-link" target="_blank" rel="noopener noreferrer" hidden></a>
+          <button
+            type="button"
+            id="nav-toggle-btn"
+            class="nav-toggle-btn"
+            aria-expanded="false"
+            aria-controls="site-nav"
+          >
+            Menu
+          </button>
+        </div>
       </div>
+    </div>
 
-      <div class="hero-block">
-        <p id="hero-kicker" class="hero-kicker" hidden></p>
-        <h1 id="main-heading" tabindex="-1">CMR by LASER</h1>
-        <div id="hero-affiliation" class="hero-affiliation" hidden></div>
-        <div id="hero-intro" class="hero-intro" hidden></div>
+    <nav id="site-nav" class="site-nav" aria-label="Menu" data-nav-open="false">
+      <div class="container">
+        <ul id="site-nav-list" class="site-nav-list" role="list">
+          <li><a href="./index.html" class="site-nav-link" aria-current="page">Home</a></li>
+          <li><a href="./artificial-intelligence.html" class="site-nav-link">Artificial intelligence</a></li>
+          <li><a href="./plotting-codes.html" class="site-nav-link">plotting codes</a></li>
+          <li><a href="./castep.html" class="site-nav-link">CASTEP</a></li>
+          <li><a href="./dft-applns.html" class="site-nav-link">DFT Applns</a></li>
+          <li><a href="./mole-dy.html" class="site-nav-link">Mole Dy</a></li>
+          <li><a href="./monte-carlo-sim.html" class="site-nav-link">Monte Carlo Sim</a></li>
+          <li><a href="./sqs.html" class="site-nav-link">SQS</a></li>
+          <li><a href="./mlaims.html" class="site-nav-link">ML/AI@MS</a></li>
+          <li><a href="./hpc.html" class="site-nav-link">HPC</a></li>
+          <li><a href="./theory.html" class="site-nav-link">Theory</a></li>
+          <li><a href="./tools-for-simulations.html" class="site-nav-link">Tools for simulations</a></li>
+          <li><a href="./finite-element.html" class="site-nav-link">Finite Element</a></li>
+          <li><a href="./device-simulation.html" class="site-nav-link">Device Simulation</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="page-header-wrap">
+      <div class="container">
+        <div class="hero-block">
+          <p id="hero-kicker" class="hero-kicker" hidden></p>
+          <h1 id="main-heading" tabindex="-1">CMR by LASER</h1>
+          <div id="hero-affiliation" class="hero-affiliation" hidden></div>
+          <div id="hero-intro" class="hero-intro" hidden></div>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="site-main">
-    <div class="container">
-      <search class="controls-panel" aria-label="Search and filter">
-        <form id="filter-form" class="filter-form" action="./" method="get">
-          <div class="controls-row">
+    <div class="container workspace-layout">
+      <aside id="filter-sidebar" class="filter-sidebar" aria-label="Filters" data-filters-open="false">
+        <div class="sidebar-mobile-bar">
+          <button
+            type="button"
+            id="filters-toggle-btn"
+            class="filters-toggle-btn"
+            aria-expanded="false"
+            aria-controls="filter-panel-body"
+          >
+            Filters
+          </button>
+          <span id="mobile-filter-summary" class="mobile-filter-summary" aria-hidden="true"></span>
+        </div>
+
+        <search id="filter-panel-body" class="filter-panel-body" aria-label="Search and filter">
+          <form id="filter-form" class="filter-form" action="./index.html" method="get">
             <div class="search-field">
               <label for="search-input" class="field-label">Search</label>
               <div class="search-input-wrap">
@@ -68,14 +117,9 @@
               </div>
             </div>
 
-            <div class="type-field">
-              <label for="type-select" class="field-label">Type</label>
-              <select id="type-select" name="type">
-                <option value="all">All</option>
-                <option value="resource">Resources</option>
-                <option value="guide">Guides</option>
-                <option value="script">Scripts</option>
-              </select>
+            <div id="scope-field" class="scope-field" hidden>
+              <input type="checkbox" id="all-pages-checkbox" name="scope" value="all">
+              <label for="all-pages-checkbox">All pages</label>
             </div>
 
             <div class="controls-meta">
@@ -88,26 +132,43 @@
               ></p>
               <button type="button" id="reset-btn" class="reset-btn" hidden>Reset</button>
             </div>
-          </div>
 
-          <fieldset class="filter-fieldset">
-            <legend class="field-label">Groups</legend>
-            <div id="group-filters" class="chip-list"></div>
-          </fieldset>
+            <div id="type-field" class="type-field">
+              <label for="type-select" class="field-label">Type</label>
+              <select id="type-select" name="type">
+                <option value="all">All</option>
+                <option value="resource">Resources</option>
+                <option value="guide">Guides</option>
+                <option value="script">Scripts</option>
+              </select>
+            </div>
 
-          <fieldset id="subgroup-fieldset" class="filter-fieldset" hidden>
-            <legend class="field-label">Subgroups</legend>
-            <div id="subgroup-filters" class="chip-list"></div>
-          </fieldset>
-        </form>
-      </search>
+            <fieldset id="group-fieldset" class="filter-fieldset" hidden>
+              <legend class="field-label">Groups</legend>
+              <div id="group-filters" class="sidebar-list"></div>
+            </fieldset>
 
-      <div id="status-banner" class="status-banner" role="alert" hidden></div>
+            <fieldset id="subgroup-fieldset" class="filter-fieldset" hidden>
+              <legend class="field-label">Subgroups</legend>
+              <div id="subgroup-filters" class="sidebar-list"></div>
+            </fieldset>
 
-      <div id="catalog-root" class="catalog-root" aria-busy="true">
-        <noscript>
-          <p class="status-banner">JavaScript is required to load ./data/resources.json.</p>
-        </noscript>
+            <fieldset id="section-fieldset" class="filter-fieldset" hidden>
+              <legend class="field-label">Sections</legend>
+              <div id="section-filters" class="sidebar-list sidebar-list--scroll"></div>
+            </fieldset>
+          </form>
+        </search>
+      </aside>
+
+      <div class="content-column">
+        <div id="status-banner" class="status-banner" role="alert" hidden></div>
+
+        <div id="catalog-root" class="catalog-root" aria-busy="true">
+          <noscript>
+            <p class="status-banner">JavaScript is required to load ./data/resources.json.</p>
+          </noscript>
+        </div>
       </div>
     </div>
   </main>

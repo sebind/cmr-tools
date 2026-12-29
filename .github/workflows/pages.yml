@@ -37,7 +37,17 @@ jobs:
             if (!Array.isArray(data.items) || data.items.length === 0) {
               throw new Error('Missing items in data/resources.json');
             }
-            console.log('Validated', data.items.length, 'items across', data.groups.length, 'groups');
+            const requiredPages = ['index.html', ...data.groups.map((g) => g.id + '.html')];
+            for (const page of requiredPages) {
+              if (!fs.existsSync(page)) {
+                throw new Error('Missing page: ' + page);
+              }
+              const html = fs.readFileSync(page, 'utf8');
+              if (/quantum\s*espresso|quantum-espresso/i.test(html)) {
+                throw new Error('Forbidden string found in ' + page);
+              }
+            }
+            console.log('Validated', requiredPages.length, 'pages and', data.items.length, 'items across', data.groups.length, 'groups');
           "
 
       - name: Setup Pages
