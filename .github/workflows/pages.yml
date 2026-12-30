@@ -37,6 +37,12 @@ jobs:
             if (!Array.isArray(data.items) || data.items.length === 0) {
               throw new Error('Missing items in data/resources.json');
             }
+            const gids = new Set(data.groups.map((g) => g.id));
+            for (const item of data.items) {
+              if (!item.id || !item.title || !gids.has(item.groupId)) {
+                throw new Error('Invalid item entry: ' + JSON.stringify(item.id));
+              }
+            }
             const requiredPages = ['index.html', ...data.groups.map((g) => g.id + '.html')];
             const allowedHtml = new Set(['404.html', ...requiredPages]);
             for (const entry of fs.readdirSync('.')) {
